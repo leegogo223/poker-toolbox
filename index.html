@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>德州扑克工具箱</title>
+    <style>
+        /* ========== 全局样式 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #0d2818 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        /* ========== 首页样式 ========== */
+        .home-page {
+            text-align: center;
+            padding: 100px 20px;
+        }
+        .home-page h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .home-page .subtitle {
+            font-size: 1.2em;
+            color: #aaa;
+            margin-bottom: 60px;
+        }
+        .entry-cards {
+            display: flex;
+            gap: 50px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .entry-card {
+            background: rgba(255,255,255,0.12);
+            border-radius: 30px;
+            padding: 50px;
+            width: 450px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            border: 3px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(15px);
+        }
+        .entry-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            background: rgba(255,255,255,0.18);
+            border-color: rgba(255,255,255,0.5);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .entry-card .icon {
+            font-size: 5em;
+            margin-bottom: 25px;
+        }
+        .entry-card h2 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+        .entry-card p {
+            color: #c8e6c9;
+            font-size: 1.05em;
+            line-height: 1.7;
+        }
+        .entry-card .tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            padding: 8px 20px;
+            border-radius: 25px;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+        
+        /* ========== 顶部导航（工具内显示） ========== */
+        .tool-nav {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(26, 71, 42, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+            align-items: center;
+            justify-content: space-between;
+        }
+        .tool-nav.visible {
+            display: flex;
+        }
+        .tool-nav .home-btn {
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+        .tool-nav .home-btn:hover {
+            background: rgba(255,255,255,0.25);
+        }
+        .tool-nav .tabs {
+            display: flex;
+            gap: 10px;
+        }
+        .tool-nav .tab {
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 20px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+        .tool-nav .tab:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .tool-nav .tab.active {
+            background: rgba(255,215,0,0.3);
+            color: #ffd700;
+        }
+        
+        /* ========== 工具容器 ========== */
+        .tools-container {
+            display: none;
+        }
+        .tools-container.active {
+            display: block;
+        }
+        .tools-container.tool-1 {
+            padding-top: 70px;
+        }
+        .tools-container.tool-2 {
+            padding-top: 70px;
+        }
+        
+        /* ========== 通用工具样式 ========== */
+        .tool-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .tool-container.wide {
+            max-width: 1600px;
+        }
+        .tool-container h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .tool-container .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        /* ========== 工具1 - 概率计算器样式 ========== */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 800px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .input-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .input-section h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .hand-section {
+            margin-bottom: 20px;
+        }
+        .hand-label {
+            font-size: 13px;
+            color: #ffd700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .hand-label .step {
+            background: #ffd700;
+            color: #1a472a;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .cards-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        .card-input {
+            width: 70px;
+            height: 98px;
+            background: rgba(0,0,0,0.3);
+            border: 3px dashed rgba(255,255,255,0.3);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .card-input:hover { border-color: #ffd700; background: rgba(255,215,0,0.1); }
+        .card-input.selected { border-style: solid; border-color: #ffd700; background: rgba(255,215,0,0.2); }
+        .card-input .rank { font-size: 24px; font-weight: bold; }
+        .card-input .suit { font-size: 28px; }
+        .card-input .suit-red { color: #e74c3c; }
+        .card-input .suit-black { color: #2c3e50; }
+        .card-input .placeholder { color: rgba(255,255,255,0.4); font-size: 14px; }
+
+        .quick-input {
+            margin-top: 15px;
+        }
+        .quick-input label {
+            font-size: 12px;
+            color: #aaa;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+        .input-group input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            font-size: 14px;
+        }
+        .input-group input::placeholder { color: rgba(255,255,255,0.5); }
+        .input-group button {
+            padding: 10px 15px;
+            background: #ffd700;
+            border: none;
+            border-radius: 8px;
+            color: #1a472a;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .input-group button:hover { transform: scale(1.05); }
+
+        .clear-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(231,76,60,0.3);
+            border: 2px solid #e74c3c;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.2s;
+        }
+        .clear-btn:hover { background: #e74c3c; }
+
+        .results-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .result-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .result-card h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .result-card h3 .icon { font-size: 20px; }
+
+        .prob-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .prob-item {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .prob-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .prob-item.highlight {
+            background: rgba(255,215,0,0.15);
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        .prob-name {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+        .prob-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #fff;
+        }
+        .prob-item.highlight .prob-value { color: #ffd700; }
+        .prob-percent { font-size: 14px; color: #aaa; }
+
+        .draw-section .prob-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        .draw-item {
+            background: rgba(46,204,113,0.1);
+            border: 1px solid rgba(46,204,113,0.3);
+        }
+        .draw-item .prob-name { color: #2ecc71; }
+        .draw-item .prob-value { color: #2ecc71; }
+
+        .prob-note {
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #888;
+            line-height: 1.6;
+        }
+        .prob-note strong { color: #ffd700; }
+
+        .hint {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            padding: 40px 20px;
+        }
+        .hint .emoji { font-size: 48px; margin-bottom: 15px; }
+
+        .hand-type-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .hand-type-info {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        .hand-type-item {
+            padding: 10px;
+        }
+        .hand-type-item .label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+        .hand-type-item .value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        /* ========== 工具2 - 精确胜率计算器样式 ========== */
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .toolbar button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .btn-add { background: #27ae60; color: #fff; }
+        .btn-clear { background: #e74c3c; color: #fff; }
+        .btn-reset { background: #f39c12; color: #fff; }
+        .btn-undo { background: #9b59b6; color: #fff; }
+        .toolbar button:hover { transform: scale(1.05); }
+        .toolbar button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .community-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .community-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .community-section h3 {
+            color: #ffd700;
+            margin: 0;
+        }
+        .calc-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .calc-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(46,204,113,0.4);
+        }
+        .calc-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .calc-btn.calculating {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+
+        .community-cards-display {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        .community-card {
+            width: 55px;
+            height: 77px;
+            background: rgba(0,0,0,0.3);
+            border: 2px dashed rgba(255,255,255,0.3);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .community-card:hover { border-color: #ffd700; }
+        .community-card.known {
+            border-style: solid;
+            border-color: #ffd700;
+            background: rgba(255,215,0,0.1);
+        }
+        .community-card .undo-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            background: #e74c3c;
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .community-card.known .undo-btn { display: flex; }
+        .community-card .undo-btn:hover { background: #c0392b; }
+
+        .community-quick-input {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .community-quick-input h4 {
+            font-size: 13px;
+            color: #ffd700;
+            margin-bottom: 8px;
+        }
+        .input-help {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .suit-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+            flex-wrap: wrap;
+        }
+        .suit-item {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 11px;
+        }
+        .suit-num {
+            background: #ffd700;
+            color: #1a472a;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .example-text {
+            color: #ffd700;
+            font-size: 11px;
+            margin-top: 5px;
+            background: rgba(255,215,0,0.1);
+            padding: 6px;
+            border-radius: 4px;
+        }
+
+        .progress-container {
+            margin-top: 15px;
+            display: none;
+        }
+        .progress-container.active { display: block; }
+        .progress-container .progress-bar {
+            height: 6px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-container .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            width: 0%;
+            transition: width 0.1s;
+        }
+        .progress-container .progress-text {
+            text-align: center;
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .players-area {
+            flex: 1;
+            min-width: 800px;
+        }
+        .players-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .player-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            min-width: 280px;
+            flex: 1;
+            position: relative;
+        }
+        .player-section.player-1 { border: 2px solid #e74c3c; }
+        .player-section.player-2 { border: 2px solid #3498db; }
+        .player-section.player-3 { border: 2px solid #9b59b6; }
+        .player-section.player-4 { border: 2px solid #f39c12; }
+        .player-section h2 {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .player-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .player-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .player-1 .player-icon { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .player-2 .player-icon { background: linear-gradient(135deg, #3498db, #2980b9); }
+        .player-3 .player-icon { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+        .player-4 .player-icon { background: linear-gradient(135deg, #f39c12, #e67e22); }
+        .btn-remove {
+            background: rgba(231,76,60,0.3);
+            color: #fff;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-remove:hover { background: #e74c3c; }
+        .cards-display {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            justify-content: center;
+        }
+        .card-slot {
+            width: 60px;
+            height: 84px;
+            background: rgba(0,0,0,0.3);
+            border: 3px dashed rgba(255,255,255,0.3);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .card-slot:hover { border-color: #ffd700; background: rgba(255,215,0,0.1); }
+        .card-slot.selected { border-style: solid; border-color: #ffd700; background: rgba(255,215,0,0.2); }
+        .card-slot.wildcard { border-style: dashed; border-color: #27ae60; background: rgba(46,204,113,0.2); }
+        .card-slot .undo-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            background: #e74c3c;
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .card-slot.has-card .undo-btn { display: flex; }
+        .card-slot .undo-btn:hover { background: #c0392b; }
+        .wildcard-label {
+            font-size: 10px;
+            color: #27ae60;
+            margin-top: 3px;
+        }
+        .quick-input { margin-bottom: 10px; }
+        .quick-input h4 {
+            font-size: 13px;
+            color: #ffd700;
+            margin-bottom: 8px;
+        }
+
+        .result-section {
+            width: 350px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 90px;
+            height: fit-content;
+        }
+        .result-section h3 {
+            text-align: center;
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+        .equity-bar {
+            height: 40px;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .equity-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            transition: all 0.3s;
+            color: #fff;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .stat-box {
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-label { font-size: 11px; color: #aaa; margin-bottom: 3px; }
+        .stat-value { font-size: 18px; font-weight: bold; }
+        .detail-results { margin-top: 15px; display: none; }
+        .detail-results.show { display: block; }
+        .detail-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .detail-section h4 {
+            margin-bottom: 8px;
+            color: #ffd700;
+            font-size: 13px;
+        }
+        .detail-table {
+            width: 100%;
+            font-size: 12px;
+        }
+        .detail-table th, .detail-table td {
+            padding: 6px;
+            text-align: center;
+        }
+        .detail-table th { background: rgba(0,0,0,0.2); }
+        .hand-distribution {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+            margin-top: 8px;
+        }
+        .hand-type {
+            background: rgba(0,0,0,0.2);
+            padding: 6px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 10px;
+        }
+        .hand-type-name { color: #ffd700; margin-bottom: 2px; }
+
+        /* ========== 模态框（共用） ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #1a472a;
+            border-radius: 16px;
+            padding: 25px;
+            max-width: 500px;
+            width: 90%;
+        }
+        .modal-title {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+        .suit-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .suit-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .suit-btn:hover { transform: scale(1.1); }
+        .suit-spade { background: #2c3e50; color: #fff; }
+        .suit-heart { background: #c0392b; color: #fff; }
+        .suit-club { background: #27ae60; color: #fff; }
+        .suit-diamond { background: #e74c3c; color: #fff; }
+        .rank-selector {
+            display: grid;
+            grid-template-columns: repeat(13, 1fr);
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+        .rank-btn {
+            padding: 12px 4px;
+            border: none;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .rank-btn:hover { background: #ffd700; color: #1a472a; }
+        .rank-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .modal-close {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+        }
+        .wildcard-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(46,204,113,0.3);
+            border: 2px solid #27ae60;
+            border-radius: 8px;
+            color: #27ae60;
+            cursor: pointer;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .wildcard-btn:hover { background: #27ae60; color: #fff; }
+
+        /* 牌型颜色 */
+        .royal-flush { color: #ffd700; }
+        .straight-flush { color: #ff6b6b; }
+        .four-kind { color: #4ecdc4; }
+        .full-house { color: #45b7d1; }
+        .flush { color: #96ceb4; }
+        .straight { color: #ffeaa7; }
+        .three-kind { color: #dfe6e9; }
+        .two-pair { color: #b2bec3; }
+        .one-pair { color: #636e72; }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航（切换工具时显示） -->
+    <nav class="tool-nav" id="toolNav">
+        <button class="home-btn" onclick="goHome()">🏠 返回首页</button>
+        <div class="tabs">
+            <button class="tab" id="tab1" onclick="switchTool(1)">胜率概率计算器</button>
+            <button class="tab" id="tab2" onclick="switchTool(2)">精确胜率计算器</button>
+        </div>
+    </nav>
+
+    <!-- ========== 首页 ========== -->
+    <div class="home-page" id="homePage">
+        <h1>🃏 德州扑克工具箱</h1>
+        <p class="subtitle">专业的德州扑克概率计算工具集</p>
+        
+        <div class="entry-cards">
+            <div class="entry-card" onclick="switchTool(1)">
+                <div class="icon">📊</div>
+                <h2>胜率概率计算器</h2>
+                <p>通过完全组合枚举，快速计算德州扑克手牌在Flop后的成牌概率分布。支持手牌选择、听牌概率分析。</p>
+                <span class="tag">枚举计算 · 19,600种Flop</span>
+            </div>
+            <div class="entry-card" onclick="switchTool(2)">
+                <div class="icon">🎯</div>
+                <h2>精确胜率计算器</h2>
+                <p>枚举所有可能发牌组合，计算精确胜率。支持多玩家、公共牌录入、任意牌位、万能牌功能。</p>
+                <span class="tag">精确计算 · 多玩家支持</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 工具1：概率计算器 ========== -->
+    <div class="tools-container tool-1" id="tool1">
+        <div class="tool-container">
+            <h1>♠♥ 德州扑克概率计算器 ♥♠</h1>
+            <p class="subtitle">Pre-flop 手牌 → Flop后成牌概率 | 基于完全组合枚举（19,600种Flop）</p>
+
+            <div class="main-grid">
+                <!-- 左侧输入区域 -->
+                <div class="input-section">
+                    <h3>📥 输入手牌</h3>
+
+                    <div class="hand-section">
+                        <div class="hand-label">
+                            <span class="step">1</span>
+                            手牌（两张）
+                        </div>
+                        <div class="cards-row">
+                            <div class="card-input" id="hole1" onclick="openHoleSelector(1)">
+                                <span class="placeholder">点击选择</span>
+                            </div>
+                            <div class="card-input" id="hole2" onclick="openHoleSelector(2)">
+                                <span class="placeholder">点击选择</span>
+                            </div>
+                        </div>
+                        <div class="quick-input">
+                            <label>快捷输入手牌（数字编码）：</label>
+                            <div class="input-group">
+                                <input type="text" id="hole-quick" placeholder="如 11 12 或 11 110" onkeypress="if(event.key==='Enter')setQuickHole()">
+                                <button onclick="setQuickHole()">录入</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="clear-btn" onclick="clearAll()">🗑️ 清空所有</button>
+                </div>
+
+                <!-- 右侧结果区域 -->
+                <div class="results-section">
+                    <div class="hint" id="hint-area">
+                        <div class="emoji">🃏</div>
+                        <p>请选择两张手牌</p>
+                        <p style="font-size:12px;margin-top:10px;">
+                            <strong>数字编码格式：</strong><br>
+                            花色：1=♠ 2=♥ 3=♣ 4=♦<br>
+                            牌值：1=A 2-10=2-10 11=J 12=Q 13=K<br>
+                            示例：11=♠A 12=♠2 21=♥A 111=♠J 413=♦K
+                        </p>
+                    </div>
+
+                    <div class="result-card" id="hand-type-card" style="display:none;">
+                        <h3><span class="icon">🃏</span> 手牌分析</h3>
+                        <div class="hand-type-info" id="hand-type-info"></div>
+                    </div>
+
+                    <div class="result-card" id="made-hand-section" style="display:none;">
+                        <h3><span class="icon">🎯</span> Flop后（翻牌圈）成牌概率分布</h3>
+                        <div class="prob-grid" id="made-hand-grid"></div>
+                        <div class="prob-note">
+                            <strong>说明：</strong>这些概率表示发完3张Flop后，手牌+Flop组成特定牌型的概率。
+                            计算枚举了所有 19,600 种可能的 Flop 组合。
+                        </div>
+                    </div>
+
+                    <div class="result-card draw-section" id="draw-section" style="display:none;">
+                        <h3><span class="icon">🎲</span> Flop圈可能的听牌概率</h3>
+                        <div class="prob-grid" id="draw-grid"></div>
+                        <div class="prob-note">
+                            <strong>说明：</strong>这些是持有此手牌时，在Flop圈可能形成的各种听牌的概率分布。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 工具2：精确胜率计算器 ========== -->
+    <div class="tools-container tool-2" id="tool2">
+        <div class="tool-container wide">
+            <h1>♠♥ 德州扑克胜率计算器 ♥♠</h1>
+            <p class="subtitle">完全列举模式 - 枚举所有可能公共牌组合 | 精确胜率计算</p>
+
+            <div class="toolbar">
+                <button class="btn-add" onclick="addPlayer()">+ 添加玩家</button>
+                <button class="btn-clear" onclick="clearAll2()">清空所有</button>
+                <button class="btn-reset" onclick="resetTo2Players()">重置为2人</button>
+                <button class="btn-undo" id="undo-btn" onclick="undoLastAction()" disabled>↩ 回退上一步</button>
+            </div>
+
+            <!-- 公共牌区域 -->
+            <div class="community-section">
+                <div class="community-header">
+                    <h3>公共牌 (最多5张)</h3>
+                    <button class="calc-btn" id="calc-btn" onclick="calculateExact()">
+                        ⚡ 计算胜率
+                    </button>
+                </div>
+                <div class="community-cards-display">
+                    <div class="community-card" id="comm-1" onclick="openCommunitySelector(1)">
+                        <span class="card-text">-</span>
+                        <button class="undo-btn" onclick="event.stopPropagation(); undoCommunityCard(1)">×</button>
+                    </div>
+                    <div class="community-card" id="comm-2" onclick="openCommunitySelector(2)">
+                        <span class="card-text">-</span>
+                        <button class="undo-btn" onclick="event.stopPropagation(); undoCommunityCard(2)">×</button>
+                    </div>
+                    <div class="community-card" id="comm-3" onclick="openCommunitySelector(3)">
+                        <span class="card-text">-</span>
+                        <button class="undo-btn" onclick="event.stopPropagation(); undoCommunityCard(3)">×</button>
+                    </div>
+                    <div class="community-card" id="comm-4" onclick="openCommunitySelector(4)">
+                        <span class="card-text">-</span>
+                        <button class="undo-btn" onclick="event.stopPropagation(); undoCommunityCard(4)">×</button>
+                    </div>
+                    <div class="community-card" id="comm-5" onclick="openCommunitySelector(5)">
+                        <span class="card-text">-</span>
+                        <button class="undo-btn" onclick="event.stopPropagation(); undoCommunityCard(5)">×</button>
+                    </div>
+                </div>
+                <div class="community-quick-input">
+                    <h4>快捷录入公共牌</h4>
+                    <div class="input-help">
+                        <div>格式：点数+花色，空格分开</div>
+                        <div class="example-text">
+                            示例：<code>11 13 2 Q3</code> = 黑桃A+红桃K+梅花Q<br>
+                            点数：A=1, J=11, Q=12, K=13 | 花色：1♠ 2♥ 3♣ 4♦
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="comm-quick" placeholder="如 11 13 2 或 11 13 2 Q3 J4" onkeypress="if(event.key==='Enter')setQuickCommunity()">
+                        <button onclick="setQuickCommunity()">录入</button>
+                    </div>
+                </div>
+                <div class="progress-container" id="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text">准备中...</div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="players-area">
+                    <div class="players-grid" id="players-grid"></div>
+                </div>
+
+                <div class="result-section">
+                    <h3>胜率计算结果</h3>
+                    <div class="equity-bar" id="equity-bar">
+                        <div class="equity-segment" id="equity-placeholder" style="width:100%">等待计算...</div>
+                    </div>
+                    <div class="stats-grid" id="stats-grid"></div>
+                    <div class="detail-results" id="detail-results">
+                        <div class="detail-section">
+                            <h4>各阶段胜率</h4>
+                            <table class="detail-table">
+                                <thead>
+                                    <tr>
+                                        <th>阶段</th>
+                                        <th>胜率</th>
+                                        <th>总组合</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stage-results"></tbody>
+                            </table>
+                        </div>
+                        <div class="detail-section">
+                            <h4>牌型分布</h4>
+                            <div class="hand-distribution" id="hand-distribution"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 选牌模态框 -->
+    <div class="modal" id="card-modal">
+        <div class="modal-content">
+            <h3 class="modal-title" id="modal-title">选择卡牌</h3>
+            <button class="wildcard-btn" id="wildcard-btn" onclick="setModalWildcard()">设为任意牌 *</button>
+            <div class="suit-selector">
+                <button class="suit-btn suit-spade" onclick="selectSuit('♠')">♠</button>
+                <button class="suit-btn suit-heart" onclick="selectSuit('♥')">♥</button>
+                <button class="suit-btn suit-club" onclick="selectSuit('♣')">♣</button>
+                <button class="suit-btn suit-diamond" onclick="selectSuit('♦')">♦</button>
+            </div>
+            <div class="rank-selector" id="rank-selector"></div>
+            <button class="modal-close" onclick="closeModal()">取消</button>
+        </div>
+    </div>
+
+    <script>
+    // ========== 公共数据 ==========
+    const SUITS = ['♠', '♥', '♣', '♦'];
+    const SUIT_CODE = { '1': '♠', '2': '♥', '3': '♣', '4': '♦' };
+    const SUIT_COLORS = { '♠': '#2c3e50', '♥': '#e74c3c', '♣': '#27ae60', '♦': '#e74c3c' };
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const RANK_VALUES = { 'A': 14, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13 };
+    const VALUE_TO_RANK = { 14: 'A', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8', 9: '9', 10: '10', 11: 'J', 12: 'Q', 13: 'K' };
+
+    // ========== 导航功能 ==========
+    function goHome() {
+        document.getElementById('homePage').style.display = 'block';
+        document.getElementById('toolNav').classList.remove('visible');
+        document.getElementById('tool1').classList.remove('active');
+        document.getElementById('tool2').classList.remove('active');
+        window.scrollTo(0, 0);
+    }
+
+    function switchTool(toolNum) {
+        document.getElementById('homePage').style.display = 'none';
+        document.getElementById('toolNav').classList.add('visible');
+        
+        document.getElementById('tool1').classList.remove('active');
+        document.getElementById('tool2').classList.remove('active');
+        document.getElementById('tab1').classList.remove('active');
+        document.getElementById('tab2').classList.remove('active');
+        
+        if (toolNum === 1) {
+            document.getElementById('tool1').classList.add('active');
+            document.getElementById('tab1').classList.add('active');
+            initTool1();
+        } else {
+            document.getElementById('tool2').classList.add('active');
+            document.getElementById('tab2').classList.add('active');
+            initTool2();
+        }
+        
+        window.scrollTo(0, 0);
+    }
+
+    // ========== 模态框功能（共用） ==========
+    let currentModalMode = 'tool1'; // 标记当前是哪个工具在使用模态框
+    let currentPlayerId = null;
+    let currentCardIndex = null;
+    let selectedSuit = null;
+
+    function createRankButtons() {
+        const container = document.getElementById('rank-selector');
+        container.innerHTML = RANKS.map(r => `<button class="rank-btn" onclick="selectRank('${r}')">${r}</button>`).join('');
+    }
+
+    function openModal(title, showWildcard = false) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('wildcard-btn').style.display = showWildcard ? 'block' : 'none';
+        selectedSuit = null;
+        document.getElementById('card-modal').classList.add('active');
+        updateRankButtons();
+    }
+
+    function closeModal() {
+        document.getElementById('card-modal').classList.remove('active');
+    }
+
+    function selectSuit(suit) {
+        selectedSuit = suit;
+        updateRankButtons();
+    }
+
+    function selectRank(rank) {
+        if (!selectedSuit) return;
+        const card = rank + selectedSuit;
+        selectCard(card);
+    }
+
+    function selectCard(card) {
+        if (currentModalMode === 'tool1') {
+            selectCardTool1(card);
+        } else {
+            selectCardTool2(card);
+        }
+    }
+
+    function setModalWildcard() {
+        if (currentModalMode === 'tool2') {
+            const player = players.find(p => p.id === currentPlayerId);
+            const oldValue = player.hand[currentCardIndex - 1];
+            pushAction({ type: 'player_hand', playerId: currentPlayerId, cardIndex: currentCardIndex - 1, oldValue: oldValue });
+            player.hand[currentCardIndex - 1] = 'WILDCARD';
+            const el = document.getElementById('p' + currentPlayerId + '-card' + currentCardIndex);
+            el.querySelector('.card-text').innerHTML = '<span style="color:#27ae60">*</span><div class="wildcard-label">任意</div>';
+            el.classList.remove('selected');
+            el.classList.add('wildcard', 'has-card');
+            closeModal();
+            resetCalculationState();
+        }
+    }
+
+    function updateRankButtons() {
+        const buttons = document.querySelectorAll('.rank-btn');
+        const usedCards = currentModalMode === 'tool1' ? getUsedCardsTool1() : getUsedCardsTool2();
+        buttons.forEach(btn => {
+            const rank = btn.textContent;
+            if (selectedSuit) {
+                const card = rank + selectedSuit;
+                const isUsed = usedCards.includes(card);
+                btn.disabled = isUsed;
+                btn.style.opacity = isUsed ? '0.3' : '1';
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+        });
+    }
+
+    // ========== 工具1：概率计算器 ==========
+    let holeCards = [null, null];
+
+    function initTool1() {
+        if (document.getElementById('rank-selector').children.length === 0) {
+            createRankButtons();
+        }
+    }
+
+    function openHoleSelector(index) {
+        currentModalMode = 'tool1';
+        currentCardIndex = index;
+        openModal(`选择手牌 第${index}张`, false);
+    }
+
+    function getUsedCardsTool1() {
+        const used = [];
+        holeCards.forEach(c => { if (c) used.push(c); });
+        return used;
+    }
+
+    function selectCardTool1(card) {
+        const usedCards = getUsedCardsTool1();
+        if (usedCards.includes(card)) {
+            alert('这张牌已经被使用！');
+            return;
+        }
+        holeCards[currentCardIndex - 1] = card;
+        updateHoleCard(currentCardIndex, card);
+        closeModal();
+        calculateProbabilities();
+    }
+
+    function updateHoleCard(index, card) {
+        const el = document.getElementById('hole' + index);
+        const rank = card.slice(0, -1);
+        const suit = card.slice(-1);
+        el.innerHTML = `
+            <span class="rank">${rank}</span>
+            <span class="suit ${SUIT_COLORS[suit] === '#e74c3c' ? 'suit-red' : 'suit-black'}">${suit}</span>
+        `;
+        el.classList.add('selected');
+    }
+
+    function parseRankInput(input) {
+        const upper = input.toUpperCase();
+        if (upper === 'A' || upper === '1') return 'A';
+        if (upper === 'J') return 'J';
+        if (upper === 'Q') return 'Q';
+        if (upper === 'K') return 'K';
+        const num = parseInt(input);
+        if (!isNaN(num) && num >= 2 && num <= 10) return num.toString();
+        return null;
+    }
+
+    function parseSingleCard(code) {
+        code = code.trim().toLowerCase();
+        
+        const suitMap = { '1': '♠', '2': '♥', '3': '♣', '4': '♦' };
+        const lastChar = code.slice(-1);
+        
+        if (['1', '2', '3', '4'].includes(lastChar) && code.length >= 2) {
+            const suit = suitMap[lastChar];
+            const rankCode = code.slice(0, -1);
+            
+            let rank = null;
+            if (rankCode === '1') rank = 'A';
+            else if (rankCode === '11') rank = 'J';
+            else if (rankCode === '12') rank = 'Q';
+            else if (rankCode === '13') rank = 'K';
+            else {
+                const num = parseInt(rankCode);
+                if (!isNaN(num) && num >= 2 && num <= 10) rank = num.toString();
+            }
+            
+            if (rank) return rank + suit;
+        }
+        
+        let suit = null;
+        if (lastChar === 's') suit = '♠';
+        else if (lastChar === 'h') suit = '♥';
+        else if (lastChar === 'c') suit = '♣';
+        else if (lastChar === 'd') suit = '♦';
+        else if ('♠♥♣♦'.includes(lastChar)) {
+            suit = lastChar;
+            code = code.slice(0, -1);
+        }
+        
+        const rankCode = code.slice(0, -1);
+        const rank = parseRankInput(rankCode);
+        if (!rank || !suit) return null;
+        
+        return rank + suit;
+    }
+
+    function parseCards(text) {
+        const tokens = text.trim().split(/\s+/);
+        const cards = [];
+        for (const token of tokens) {
+            const card = parseSingleCard(token);
+            if (card) cards.push(card);
+        }
+        return cards;
+    }
+
+    function setQuickHole() {
+        const input = document.getElementById('hole-quick');
+        const text = input.value.trim();
+        const cards = parseCards(text);
+
+        if (cards.length === 0 || cards.length > 2) {
+            alert('格式错误！\n请输入1-2张手牌\n示例：11 12 或 11 110\n花色：1=♠ 2=♥ 3=♣ 4=♦\n牌值：1=A 2-10=2-10 11=J 12=Q 13=K');
+            return;
+        }
+
+        const usedCards = getUsedCardsTool1();
+        const conflict = cards.filter(c => usedCards.includes(c));
+        if (conflict.length > 0) {
+            alert('这些牌已被使用: ' + conflict.join(', '));
+            return;
+        }
+
+        holeCards = [null, null];
+        for (let i = 1; i <= 2; i++) {
+            const el = document.getElementById('hole' + i);
+            el.innerHTML = '<span class="placeholder">点击选择</span>';
+            el.classList.remove('selected');
+        }
+
+        holeCards[0] = cards[0];
+        updateHoleCard(1, cards[0]);
+        
+        if (cards.length === 2) {
+            holeCards[1] = cards[1];
+            updateHoleCard(2, cards[1]);
+        }
+
+        input.value = '';
+        calculateProbabilities();
+    }
+
+    function clearAll() {
+        holeCards = [null, null];
+        
+        for (let i = 1; i <= 2; i++) {
+            const el = document.getElementById('hole' + i);
+            el.innerHTML = '<span class="placeholder">点击选择</span>';
+            el.classList.remove('selected');
+        }
+
+        document.getElementById('hint-area').style.display = 'block';
+        document.getElementById('hand-type-card').style.display = 'none';
+        document.getElementById('made-hand-section').style.display = 'none';
+        document.getElementById('draw-section').style.display = 'none';
+    }
+
+    // 工具1的计算逻辑
+    function evaluateHand(cards) {
+        const ranks = cards.map(c => c.slice(0, -1));
+        const suits = cards.map(c => c.slice(-1));
+        const rankValues = ranks.map(r => RANK_VALUES[r]).sort((a, b) => b - a);
+        const countRanks = {};
+        ranks.forEach(r => countRanks[r] = (countRanks[r] || 0) + 1);
+        const counts = Object.values(countRanks).sort((a, b) => b - a);
+
+        let isFlush = false;
+        for (const suit of SUITS) {
+            const count = suits.filter(s => s === suit).length;
+            if (count >= 5) { isFlush = true; break; }
+        }
+
+        let isStraight = false, straightHigh = 0;
+        const uniqueRanks = [...new Set(rankValues)].sort((a, b) => b - a);
+        if (uniqueRanks.length >= 5) {
+            for (let i = 0; i <= uniqueRanks.length - 5; i++) {
+                if (uniqueRanks[i] - uniqueRanks[i + 4] === 4) {
+                    isStraight = true; straightHigh = uniqueRanks[i]; break;
+                }
+            }
+            if (!isStraight && uniqueRanks.includes(14) && uniqueRanks.includes(2) &&
+                uniqueRanks.includes(3) && uniqueRanks.includes(4) && uniqueRanks.includes(5)) {
+                isStraight = true; straightHigh = 5;
+            }
+        }
+
+        if (isFlush && isStraight && straightHigh === 14) return { rank: 9, name: 'royal-flush', high: straightHigh };
+        if (isFlush && isStraight) return { rank: 8, name: 'straight-flush', high: straightHigh };
+        if (counts[0] === 4) {
+            const quadRank = Object.entries(countRanks).find(([k, v]) => v === 4)[0];
+            return { rank: 7, name: 'four-kind', high: RANK_VALUES[quadRank] };
+        }
+        if (counts[0] === 3 && counts[1] === 2) {
+            const tripRank = Object.entries(countRanks).find(([k, v]) => v === 3)[0];
+            return { rank: 6, name: 'full-house', high: RANK_VALUES[tripRank] };
+        }
+        if (isFlush) return { rank: 5, name: 'flush', high: rankValues[0] };
+        if (isStraight) return { rank: 4, name: 'straight', high: straightHigh };
+        if (counts[0] === 3) {
+            const tripRank = Object.entries(countRanks).find(([k, v]) => v === 3)[0];
+            return { rank: 3, name: 'three-kind', high: RANK_VALUES[tripRank] };
+        }
+        if (counts[0] === 2 && counts[1] === 2) {
+            return { rank: 2, name: 'two-pair', high: rankValues[0] };
+        }
+        if (counts[0] === 2) {
+            return { rank: 1, name: 'one-pair', high: rankValues[0] };
+        }
+        return { rank: 0, name: 'high-card', high: rankValues[0] };
+    }
+
+    function combinations(arr, size) {
+        const result = [];
+        function combine(start, combo) {
+            if (combo.length === size) { result.push([...combo]); return; }
+            for (let i = start; i < arr.length; i++) {
+                combo.push(arr[i]);
+                combine(i + 1, combo);
+                combo.pop();
+            }
+        }
+        combine(0, []);
+        return result;
+    }
+
+    function getHandTypeDescription() {
+        if (!holeCards[0] || !holeCards[1]) return null;
+        
+        const r1 = holeCards[0].slice(0, -1);
+        const r2 = holeCards[1].slice(0, -1);
+        const s1 = holeCards[0].slice(-1);
+        const s2 = holeCards[1].slice(-1);
+        const v1 = RANK_VALUES[r1];
+        const v2 = RANK_VALUES[r2];
+        
+        const isPair = r1 === r2;
+        const isSuited = s1 === s2;
+        const high = Math.max(v1, v2);
+        const low = Math.min(v1, v2);
+        
+        let handName = '';
+        if (isPair) {
+            handName = `${r1}对子`;
+        } else if (isSuited) {
+            handName = `${high === 14 ? 'A' : VALUE_TO_RANK[high]}${low === 14 ? 'K' : VALUE_TO_RANK[low]}同花`;
+        } else {
+            handName = `${high === 14 ? 'A' : VALUE_TO_RANK[high]}${low === 14 ? 'K' : VALUE_TO_RANK[low]}`;
+        }
+        
+        return handName;
+    }
+
+    function calculateDrawsOnFlop(flopCards) {
+        const allCards = [...holeCards, ...flopCards];
+        const holeRanks = holeCards.map(c => c.slice(0, -1));
+        const holeSuits = holeCards.map(c => c.slice(-1));
+        const flopRanks = flopCards.map(c => c.slice(0, -1));
+        const flopSuits = flopCards.map(c => c.slice(-1));
+        const allRanks = [...holeRanks, ...flopRanks];
+        const allSuits = [...holeSuits, ...flopSuits];
+        const allRankValues = allRanks.map(r => RANK_VALUES[r]);
+
+        const countRanks = {};
+        allRanks.forEach(r => countRanks[r] = (countRanks[r] || 0) + 1);
+        const counts = Object.values(countRanks).sort((a, b) => b - a);
+
+        const hasPocketPair = holeRanks.length === 2 && holeRanks[0] === holeRanks[1];
+
+        const draws = [];
+        const suitCount = {};
+        allSuits.forEach(s => suitCount[s] = (suitCount[s] || 0) + 1);
+        const maxFlushSuitCount = Math.max(...Object.values(suitCount));
+
+        if (maxFlushSuitCount === 4) {
+            draws.push({ type: 'flush-draw', name: '同花听牌' });
+        }
+
+        const uniqueAsc = [...new Set(allRankValues)].sort((a, b) => a - b);
+        
+        let hasStraight = false;
+        for (let i = 0; i <= uniqueAsc.length - 5; i++) {
+            const five = uniqueAsc.slice(i, i + 5);
+            if (five[4] - five[0] === 4 && new Set(five).size === 5) hasStraight = true;
+        }
+        if ([14,2,3,4,5].every(v => uniqueAsc.includes(v))) hasStraight = true;
+        
+        let isOESD = false;
+        let isGutshot = false;
+        
+        if (!hasStraight) {
+            for (let i = 0; i < uniqueAsc.length; i++) {
+                for (let j = i + 1; j < uniqueAsc.length; j++) {
+                    for (let k = j + 1; k < uniqueAsc.length; k++) {
+                        for (let l = k + 1; l < uniqueAsc.length; l++) {
+                            const four = [uniqueAsc[i], uniqueAsc[j], uniqueAsc[k], uniqueAsc[l]].sort((a,b)=>a-b);
+                            if (four[3] - four[0] !== 3) continue;
+                            const min = four[0], max = four[3];
+                            const lowValid = min - 1 >= 2;
+                            const highValid = max + 1 <= 14;
+                            const lowInHole = lowValid && holeRanks.includes(VALUE_TO_RANK[lowValid ? min - 1 : 0]);
+                            const highInHole = highValid && holeRanks.includes(VALUE_TO_RANK[highValid ? max + 1 : 0]);
+                            if (lowValid && highValid && !lowInHole && !highInHole) {
+                                isOESD = true;
+                            } else if ((lowValid && !lowInHole) || (highValid && !highInHole)) {
+                                isGutshot = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        if (isOESD) draws.push({ type: 'oesd', name: '两头顺子听牌' });
+        if (isGutshot) draws.push({ type: 'gutshot', name: '卡顺听牌' });
+        if (maxFlushSuitCount === 4 && (isOESD || isGutshot)) draws.push({ type: 'combo', name: '花顺双抽' });
+
+        if (!hasPocketPair) {
+            for (const [rank, count] of Object.entries(countRanks)) {
+                const holeCount = holeRanks.filter(r => r === rank).length;
+                const flopCount = flopRanks.filter(r => r === rank).length;
+                if (holeCount === 1 && flopCount === 1) {
+                    draws.push({ type: 'pair-draw', name: '一对听三条' });
+                    break;
+                }
+            }
+        }
+
+        if (counts[0] === 2 && counts[1] === 2 && !hasPocketPair) {
+            draws.push({ type: 'two-pair-draw', name: '两对听葫芦' });
+        }
+
+        if (hasPocketPair && counts[0] === 2 && counts.length === 1) {
+            draws.push({ type: 'set-draw', name: 'Set听葫芦' });
+        }
+
+        return draws;
+    }
+
+    function calculateProbabilities() {
+        const hasHole = holeCards[0] && holeCards[1];
+
+        if (!hasHole) {
+            document.getElementById('hint-area').style.display = 'block';
+            document.getElementById('hand-type-card').style.display = 'none';
+            document.getElementById('made-hand-section').style.display = 'none';
+            document.getElementById('draw-section').style.display = 'none';
+            return;
+        }
+
+        document.getElementById('hint-area').style.display = 'none';
+
+        const handType = getHandTypeDescription();
+        document.getElementById('hand-type-info').innerHTML = `
+            <div class="hand-type-item">
+                <div class="label">手牌</div>
+                <div class="value">${handType}</div>
+            </div>
+        `;
+        document.getElementById('hand-type-card').style.display = 'block';
+
+        const usedCards = getUsedCardsTool1();
+        const deck = [];
+        RANKS.forEach(rank => {
+            SUITS.forEach(suit => {
+                const card = rank + suit;
+                if (!usedCards.includes(card)) deck.push(card);
+            });
+        });
+
+        const flopCombos = combinations(deck, 3);
+        const totalFlops = flopCombos.length;
+
+        const handCounts = {
+            'royal-flush': 0, 'straight-flush': 0, 'four-kind': 0, 'full-house': 0,
+            'flush': 0, 'straight': 0, 'three-kind': 0, 'two-pair': 0,
+            'one-pair': 0, 'high-card': 0
+        };
+
+        const drawCounts = {
+            'flush-draw': 0, 'oesd': 0, 'gutshot': 0, 'combo': 0,
+            'set-draw': 0, 'two-pair-draw': 0, 'pair-draw': 0
+        };
+
+        for (const flop of flopCombos) {
+            const allCards = [...holeCards, ...flop];
+            const hand = evaluateHand(allCards);
+            handCounts[hand.name]++;
+            const draws = calculateDrawsOnFlop(flop);
+            for (const draw of draws) {
+                drawCounts[draw.type]++;
+            }
+        }
+
+        displayMadeHandProb(handCounts, totalFlops);
+        displayDrawProb(drawCounts, totalFlops);
+    }
+
+    function displayMadeHandProb(handCounts, total) {
+        const grid = document.getElementById('made-hand-grid');
+        const handTypes = [
+            { key: 'royal-flush', name: '皇家同花顺', color: '#ffd700' },
+            { key: 'straight-flush', name: '同花顺', color: '#ff6b6b' },
+            { key: 'four-kind', name: '四条', color: '#4ecdc4' },
+            { key: 'full-house', name: '葫芦', color: '#45b7d1' },
+            { key: 'flush', name: '同花', color: '#96ceb4' },
+            { key: 'straight', name: '顺子', color: '#ffeaa7' },
+            { key: 'three-kind', name: '三条', color: '#b8b8b8' },
+            { key: 'two-pair', name: '两对', color: '#a0a0a0' },
+            { key: 'one-pair', name: '一对', color: '#909090' },
+            { key: 'high-card', name: '高牌', color: '#c0c0c0' }
+        ];
+
+        grid.innerHTML = handTypes.map(h => {
+            const count = handCounts[h.key];
+            const prob = (count / total * 100).toFixed(2);
+            const width = Math.max(prob, 0.5);
+            return `
+                <div class="prob-item ${count > 0 ? 'highlight' : ''}" style="border-left: 3px solid ${h.color}">
+                    <div class="prob-name">${h.name}</div>
+                    <div class="prob-value" style="color:${h.color}">${prob}%</div>
+                    <div class="prob-percent">${count.toLocaleString()} / ${total.toLocaleString()}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width:${width}%;background:${h.color}"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        document.getElementById('made-hand-section').style.display = 'block';
+    }
+
+    function displayDrawProb(drawCounts, total) {
+        const grid = document.getElementById('draw-grid');
+        const drawTypes = [
+            { key: 'flush-draw', name: '同花听牌', color: '#2ecc71' },
+            { key: 'oesd', name: '两头顺听牌', color: '#3498db' },
+            { key: 'gutshot', name: '卡顺听牌', color: '#9b59b6' },
+            { key: 'combo', name: '花顺双抽', color: '#e74c3c' },
+            { key: 'set-draw', name: 'Set听葫芦', color: '#f39c12' },
+            { key: 'two-pair-draw', name: '两对听葫芦', color: '#1abc9c' },
+            { key: 'pair-draw', name: '一对听三条', color: '#95a5a6' }
+        ];
+
+        const activeDraws = drawTypes.filter(d => drawCounts[d.key] > 0);
+
+        if (activeDraws.length === 0) {
+            document.getElementById('draw-section').style.display = 'none';
+            return;
+        }
+
+        grid.innerHTML = activeDraws.map(d => {
+            const count = drawCounts[d.key];
+            const prob = (count / total * 100).toFixed(2);
+            return `
+                <div class="prob-item draw-item">
+                    <div class="prob-name">${d.name}</div>
+                    <div class="prob-value" style="color:${d.color}">${prob}%</div>
+                    <div class="prob-percent">${count.toLocaleString()}种Flop</div>
+                </div>
+            `;
+        }).join('');
+
+        document.getElementById('draw-section').style.display = 'block';
+    }
+
+    // ========== 工具2：精确胜率计算器 ==========
+    let players = [];
+    let communityCards = [null, null, null, null, null];
+    let playerCounter = 0;
+    let isCalculating = false;
+    let actionHistory = [];
+    const PLAYER_COLORS = ['#e74c3c', '#3498db', '#9b59b6', '#f39c12', '#1abc9c', '#e67e22'];
+
+    function initTool2() {
+        if (players.length === 0) {
+            createRankButtons();
+            resetTo2Players();
+        }
+    }
+
+    function getUsedCardsTool2() {
+        const used = [];
+        players.forEach(p => {
+            if (p.hand[0] && p.hand[0] !== 'WILDCARD') used.push(p.hand[0]);
+            if (p.hand[1] && p.hand[1] !== 'WILDCARD') used.push(p.hand[1]);
+        });
+        communityCards.forEach(c => { if (c) used.push(c); });
+        return used;
+    }
+
+    function selectCardTool2(card) {
+        const usedCards = getUsedCardsTool2();
+        if (usedCards.includes(card)) {
+            alert('这张牌已经被使用！');
+            return;
+        }
+
+        if (currentPlayerId === 'comm') {
+            const oldValue = communityCards[currentCardIndex - 1];
+            pushAction({ type: 'community', index: currentCardIndex - 1, oldValue: oldValue });
+            communityCards[currentCardIndex - 1] = card;
+            const el = document.getElementById('comm-' + currentCardIndex);
+            el.querySelector('.card-text').innerHTML = cardToDisplay(card);
+            el.classList.add('known');
+        } else {
+            const player = players.find(p => p.id === currentPlayerId);
+            const oldValue = player.hand[currentCardIndex - 1];
+            pushAction({ type: 'player_hand', playerId: currentPlayerId, cardIndex: currentCardIndex - 1, oldValue: oldValue });
+            player.hand[currentCardIndex - 1] = card;
+            const el = document.getElementById('p' + currentPlayerId + '-card' + currentCardIndex);
+            el.querySelector('.card-text').innerHTML = cardToDisplay(card);
+            el.classList.add('selected', 'has-card');
+            el.classList.remove('wildcard');
+        }
+
+        closeModal();
+        resetCalculationState();
+    }
+
+    function cardToDisplay(card) {
+        if (!card) return '-';
+        const rank = card.slice(0, -1);
+        const suit = card.slice(-1);
+        return `<span style="color:${SUIT_COLORS[suit]}">${rank}${suit}</span>`;
+    }
+
+    function openCardSelector(playerId, cardIndex) {
+        currentModalMode = 'tool2';
+        currentPlayerId = playerId;
+        currentCardIndex = cardIndex;
+        const playerIndex = players.findIndex(p => p.id === playerId);
+        openModal(`玩家${playerIndex + 1} 第${cardIndex}张手牌`, true);
+    }
+
+    function openCommunitySelector(cardIndex) {
+        currentModalMode = 'tool2';
+        currentPlayerId = 'comm';
+        currentCardIndex = cardIndex;
+        openModal(`第${cardIndex}张公共牌`, false);
+    }
+
+    // 撤销功能
+    function pushAction(action) {
+        actionHistory.push(action);
+        updateUndoButton();
+    }
+
+    function undoLastAction() {
+        if (actionHistory.length === 0) return;
+        const action = actionHistory.pop();
+        undoAction(action);
+        updateUndoButton();
+        resetCalculationState();
+    }
+
+    function undoAction(action) {
+        if (action.type === 'community') {
+            communityCards[action.index] = action.oldValue;
+            const el = document.getElementById('comm-' + (action.index + 1));
+            if (action.oldValue) {
+                el.querySelector('.card-text').innerHTML = cardToDisplay(action.oldValue);
+                el.classList.add('known');
+            } else {
+                el.querySelector('.card-text').textContent = '-';
+                el.classList.remove('known');
+            }
+        } else if (action.type === 'player_hand') {
+            const player = players.find(p => p.id === action.playerId);
+            player.hand[action.cardIndex] = action.oldValue;
+            const el = document.getElementById('p' + action.playerId + '-card' + (action.cardIndex + 1));
+            if (action.oldValue === null) {
+                el.querySelector('.card-text').textContent = '-';
+                el.classList.remove('selected', 'wildcard', 'has-card');
+            } else if (action.oldValue === 'WILDCARD') {
+                el.querySelector('.card-text').innerHTML = '<span style="color:#27ae60">*</span><div class="wildcard-label">任意</div>';
+                el.classList.add('wildcard', 'has-card');
+                el.classList.remove('selected');
+            } else {
+                el.querySelector('.card-text').innerHTML = cardToDisplay(action.oldValue);
+                el.classList.add('selected', 'has-card');
+                el.classList.remove('wildcard');
+            }
+        } else if (action.type === 'quick_community') {
+            communityCards = action.oldCards.slice();
+            for (let i = 0; i < 5; i++) {
+                const el = document.getElementById('comm-' + (i + 1));
+                if (communityCards[i]) {
+                    el.querySelector('.card-text').innerHTML = cardToDisplay(communityCards[i]);
+                    el.classList.add('known');
+                } else {
+                    el.querySelector('.card-text').textContent = '-';
+                    el.classList.remove('known');
+                }
+            }
+        } else if (action.type === 'quick_hand') {
+            const player = players.find(p => p.id === action.playerId);
+            player.hand = action.oldHand.slice();
+            for (let i = 0; i < 2; i++) {
+                const el = document.getElementById('p' + action.playerId + '-card' + (i + 1));
+                if (player.hand[i] === null) {
+                    el.querySelector('.card-text').textContent = '-';
+                    el.classList.remove('selected', 'wildcard', 'has-card');
+                } else if (player.hand[i] === 'WILDCARD') {
+                    el.querySelector('.card-text').innerHTML = '<span style="color:#27ae60">*</span><div class="wildcard-label">任意</div>';
+                    el.classList.add('wildcard', 'has-card');
+                    el.classList.remove('selected');
+                } else {
+                    el.querySelector('.card-text').innerHTML = cardToDisplay(player.hand[i]);
+                    el.classList.add('selected', 'has-card');
+                    el.classList.remove('wildcard');
+                }
+            }
+        }
+    }
+
+    function updateUndoButton() {
+        document.getElementById('undo-btn').disabled = actionHistory.length === 0;
+    }
+
+    function undoCommunityCard(index) {
+        if (communityCards[index] === null) return;
+        pushAction({ type: 'community', index: index, oldValue: communityCards[index] });
+        communityCards[index] = null;
+        const el = document.getElementById('comm-' + (index + 1));
+        el.querySelector('.card-text').textContent = '-';
+        el.classList.remove('known');
+        resetCalculationState();
+    }
+
+    function undoPlayerCard(playerId, cardIndex) {
+        const player = players.find(p => p.id === playerId);
+        const oldValue = player.hand[cardIndex - 1];
+        if (oldValue === null) return;
+        pushAction({ type: 'player_hand', playerId: playerId, cardIndex: cardIndex - 1, oldValue: oldValue });
+        player.hand[cardIndex - 1] = null;
+        const el = document.getElementById('p' + playerId + '-card' + cardIndex);
+        el.querySelector('.card-text').textContent = '-';
+        el.classList.remove('selected', 'wildcard', 'has-card');
+        resetCalculationState();
+    }
+
+    function createPlayerHTML(player, index) {
+        const color = PLAYER_COLORS[index % PLAYER_COLORS.length];
+        const canRemove = players.length > 2;
+        return `
+            <div class="player-section player-${index + 1}" id="player-${player.id}">
+                <h2>
+                    <span class="player-name">
+                        <span class="player-icon" style="background:${color}">${index + 1}</span>
+                        玩家${index + 1}
+                    </span>
+                    ${canRemove ? `<button class="btn-remove" onclick="removePlayer(${player.id})">移除</button>` : ''}
+                </h2>
+                <div class="cards-display">
+                    <div class="card-slot" id="p${player.id}-card1" onclick="openCardSelector(${player.id}, 1)">
+                        <span class="card-text">-</span>
+                        <button class="undo-btn" onclick="event.stopPropagation(); undoPlayerCard(${player.id}, 1)">×</button>
+                    </div>
+                    <div class="card-slot" id="p${player.id}-card2" onclick="openCardSelector(${player.id}, 2)">
+                        <span class="card-text">-</span>
+                        <button class="undo-btn" onclick="event.stopPropagation(); undoPlayerCard(${player.id}, 2)">×</button>
+                    </div>
+                </div>
+                <div class="quick-input">
+                    <h4>快捷录入手牌</h4>
+                    <div class="input-help">
+                        <div>点数+花色，空格分开两张牌</div>
+                        <div class="suit-row">
+                            <span class="suit-item"><span class="suit-num">1</span>♠</span>
+                            <span class="suit-item"><span class="suit-num">2</span>♥</span>
+                            <span class="suit-item"><span class="suit-num">3</span>♣</span>
+                            <span class="suit-item"><span class="suit-num">4</span>♦</span>
+                        </div>
+                        <div class="example-text">
+                            示例：<code>11 12</code> = 黑桃A+红桃A<br>
+                            单张：<code>11</code> = 黑桃A（另一张任意）
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="p${player.id}-quick" placeholder="如 11 或 11 12" onkeypress="if(event.key==='Enter')setQuickHand(${player.id})">
+                        <button onclick="setQuickHand(${player.id})">录入</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderPlayers() {
+        const grid = document.getElementById('players-grid');
+        grid.innerHTML = players.map((p, i) => createPlayerHTML(p, i)).join('');
+        updateStatsGrid();
+    }
+
+    function addPlayer() {
+        if (players.length >= 6) {
+            alert('最多支持6位玩家！');
+            return;
+        }
+        playerCounter++;
+        players.push({ id: playerCounter, hand: [null, null] });
+        renderPlayers();
+    }
+
+    function removePlayer(id) {
+        if (players.length <= 2) {
+            alert('至少需要2位玩家！');
+            return;
+        }
+        players = players.filter(p => p.id !== id);
+        renderPlayers();
+    }
+
+    function resetTo2Players() {
+        playerCounter = 2;
+        players = [
+            { id: 1, hand: [null, null] },
+            { id: 2, hand: [null, null] }
+        ];
+        communityCards = [null, null, null, null, null];
+        actionHistory = [];
+        for (let i = 1; i <= 5; i++) {
+            const el = document.getElementById('comm-' + i);
+            el.querySelector('.card-text').textContent = '-';
+            el.classList.remove('known');
+        }
+        renderPlayers();
+        updateUndoButton();
+        hideResults();
+    }
+
+    function clearAll2() {
+        players.forEach(p => {
+            p.hand = [null, null];
+        });
+        communityCards = [null, null, null, null, null];
+        for (let i = 1; i <= 5; i++) {
+            const el = document.getElementById('comm-' + i);
+            el.querySelector('.card-text').textContent = '-';
+            el.classList.remove('known');
+        }
+        actionHistory = [];
+        renderPlayers();
+        updateUndoButton();
+        hideResults();
+    }
+
+    function hideResults() {
+        document.getElementById('detail-results').classList.remove('show');
+        document.getElementById('equity-bar').innerHTML = '<div class="equity-segment" id="equity-placeholder" style="width:100%">等待计算...</div>';
+        document.getElementById('stats-grid').innerHTML = '';
+    }
+
+    function resetCalculationState() {
+        if (isCalculating) return;
+        const btn = document.getElementById('calc-btn');
+        if (btn.textContent === '⚡ 重新计算') {
+            btn.textContent = '⚡ 计算胜率';
+            hideResults();
+        }
+    }
+
+    // 快捷输入
+    function parseRankInput2(input) {
+        const num = parseInt(input);
+        if (!isNaN(num)) {
+            if (num === 1) return 'A';
+            if (num === 11) return 'J';
+            if (num === 12) return 'Q';
+            if (num === 13) return 'K';
+            if (num >= 2 && num <= 10) return num.toString();
+        }
+        const upper = input.toUpperCase();
+        if (upper === 'A') return 'A';
+        if (upper === 'J') return 'J';
+        if (upper === 'Q') return 'Q';
+        if (upper === 'K') return 'K';
+        return null;
+    }
+
+    function parseSingleCard2(code) {
+        code = code.trim();
+        if (code.length < 2) return null;
+        const suitCode = code.slice(-1);
+        const suit = SUIT_CODE[suitCode];
+        if (!suit) return null;
+        const rankCode = code.slice(0, -1);
+        const rank = parseRankInput2(rankCode);
+        if (!rank) return null;
+        return rank + suit;
+    }
+
+    function parseCards2(text) {
+        const tokens = text.trim().split(/\s+/);
+        const cards = [];
+        for (const token of tokens) {
+            const card = parseSingleCard2(token);
+            if (card) cards.push(card);
+        }
+        return cards;
+    }
+
+    function setQuickHand(playerId) {
+        const input = document.getElementById('p' + playerId + '-quick');
+        const text = input.value.trim();
+        const cards = parseCards2(text);
+
+        if (cards.length === 0) {
+            alert('格式错误！\n点数+花色，空格分开\n示例：11 12 或 11\n点数：A=1, J=11, Q=12, K=13\n花色：1♠ 2♥ 3♣ 4♦');
+            return;
+        }
+
+        const player = players.find(p => p.id === playerId);
+        const oldHand = player.hand.slice();
+
+        pushAction({ type: 'quick_hand', playerId: playerId, oldHand: oldHand });
+
+        player.hand = [null, null];
+
+        if (cards.length === 1) {
+            player.hand = [cards[0], 'WILDCARD'];
+        } else {
+            player.hand = [cards[0], cards[1]];
+        }
+
+        for (let i = 0; i < 2; i++) {
+            const el = document.getElementById('p' + playerId + '-card' + (i + 1));
+            const card = player.hand[i];
+            if (card === null) {
+                el.querySelector('.card-text').textContent = '-';
+                el.classList.remove('selected', 'wildcard', 'has-card');
+            } else if (card === 'WILDCARD') {
+                el.querySelector('.card-text').innerHTML = '<span style="color:#27ae60">*</span><div class="wildcard-label">任意</div>';
+                el.classList.add('wildcard', 'has-card');
+                el.classList.remove('selected');
+            } else {
+                el.querySelector('.card-text').innerHTML = cardToDisplay(card);
+                el.classList.add('selected', 'has-card');
+                el.classList.remove('wildcard');
+            }
+        }
+
+        input.value = '';
+        resetCalculationState();
+    }
+
+    function setQuickCommunity() {
+        const input = document.getElementById('comm-quick');
+        const text = input.value.trim();
+        const cards = parseCards2(text);
+
+        if (cards.length === 0 || cards.length > 5) {
+            alert('请输入1-5张公共牌！\n格式：点数+花色\n示例：11 13 2 Q3');
+            return;
+        }
+
+        const oldCards = communityCards.slice();
+        pushAction({ type: 'quick_community', oldCards: oldCards });
+
+        communityCards = [null, null, null, null, null];
+        for (let i = 0; i < cards.length; i++) {
+            communityCards[i] = cards[i];
+        }
+
+        for (let i = 0; i < 5; i++) {
+            const el = document.getElementById('comm-' + (i + 1));
+            if (communityCards[i]) {
+                el.querySelector('.card-text').innerHTML = cardToDisplay(communityCards[i]);
+                el.classList.add('known');
+            } else {
+                el.querySelector('.card-text').textContent = '-';
+                el.classList.remove('known');
+            }
+        }
+
+        input.value = '';
+        resetCalculationState();
+    }
+
+    function updateStatsGrid() {
+        const grid = document.getElementById('stats-grid');
+        grid.innerHTML = players.map((p, i) => `
+            <div class="stat-box">
+                <div class="stat-label" style="color:${PLAYER_COLORS[i]}">玩家${i + 1}</div>
+                <div class="stat-value" id="win-${p.id}" style="color:${PLAYER_COLORS[i]}">-</div>
+            </div>
+        `).join('') + `
+            <div class="stat-box">
+                <div class="stat-label">平局</div>
+                <div class="stat-value" id="tie-rate" style="color:#95a5a6">-</div>
+            </div>
+        `;
+    }
+
+    // 胜率计算
+    function evaluateHandTool2(cards) {
+        const ranks = cards.map(c => c.slice(0, -1));
+        const suits = cards.map(c => c.slice(-1));
+        const rankValues = ranks.map(r => RANK_VALUES[r]).sort((a, b) => b - a);
+        const countRanks = {};
+        ranks.forEach(r => countRanks[r] = (countRanks[r] || 0) + 1);
+        const counts = Object.values(countRanks).sort((a, b) => b - a);
+
+        let isFlush = false, flushSuit = null;
+        for (const suit of SUITS) {
+            const count = suits.filter(s => s === suit).length;
+            if (count >= 5) { isFlush = true; flushSuit = suit; break; }
+        }
+
+        let isStraight = false, straightHigh = 0;
+        const uniqueRanks = [...new Set(rankValues)].sort((a, b) => b - a);
+        if (uniqueRanks.length >= 5) {
+            for (let i = 0; i <= uniqueRanks.length - 5; i++) {
+                if (uniqueRanks[i] - uniqueRanks[i + 4] === 4) {
+                    isStraight = true; straightHigh = uniqueRanks[i]; break;
+                }
+            }
+            if (!isStraight && uniqueRanks.includes(14) && uniqueRanks.includes(2) &&
+                uniqueRanks.includes(3) && uniqueRanks.includes(4) && uniqueRanks.includes(5)) {
+                isStraight = true; straightHigh = 5;
+            }
+        }
+
+        if (isFlush && isStraight) return straightHigh === 14 ? [9, 14] : [8, straightHigh];
+        if (counts[0] === 4) {
+            const quadRank = Object.entries(countRanks).find(([k, v]) => v === 4)[0];
+            const kicker = Math.max(...Object.keys(countRanks).filter(k => k !== quadRank).map(k => RANK_VALUES[k]));
+            return [7, RANK_VALUES[quadRank], kicker];
+        }
+        if (counts[0] === 3 && counts[1] === 2) {
+            const tripRank = Object.entries(countRanks).find(([k, v]) => v === 3)[0];
+            const pairRank = Object.entries(countRanks).find(([k, v]) => v === 2)[0];
+            return [6, RANK_VALUES[tripRank], RANK_VALUES[pairRank]];
+        }
+        if (isFlush) {
+            const flushRanks = cards.filter(c => c.slice(-1) === flushSuit).map(c => RANK_VALUES[c.slice(0, -1)]).sort((a, b) => b - a);
+            return [5, ...flushRanks.slice(0, 5)];
+        }
+        if (isStraight) return [4, straightHigh];
+        if (counts[0] === 3) {
+            const tripRank = Object.entries(countRanks).find(([k, v]) => v === 3)[0];
+            const kickers = Object.keys(countRanks).filter(k => k !== tripRank).map(k => RANK_VALUES[k]).sort((a, b) => b - a);
+            return [3, RANK_VALUES[tripRank], ...kickers];
+        }
+        if (counts[0] === 2 && counts[1] === 2) {
+            const pairs = Object.entries(countRanks).filter(([k, v]) => v === 2).map(([k, v]) => RANK_VALUES[k]).sort((a, b) => b - a);
+            const kicker = Math.max(...Object.keys(countRanks).filter(k => countRanks[k] === 1).map(k => RANK_VALUES[k]));
+            return [2, pairs[0], pairs[1], kicker];
+        }
+        if (counts[0] === 2) {
+            const pairRank = Object.entries(countRanks).find(([k, v]) => v === 2)[0];
+            const kickers = Object.keys(countRanks).filter(k => k !== pairRank).map(k => RANK_VALUES[k]).sort((a, b) => b - a);
+            return [1, RANK_VALUES[pairRank], ...kickers];
+        }
+        return [0, ...rankValues.slice(0, 5)];
+    }
+
+    function compareHands(hand1, hand2) {
+        for (let i = 0; i < hand1.length && i < hand2.length; i++) {
+            if (hand1[i] > hand2[i]) return 1;
+            if (hand1[i] < hand2[i]) return -1;
+        }
+        return 0;
+    }
+
+    async function calculateExact() {
+        if (isCalculating) return;
+
+        const playerWithKnownHand = players.filter(p =>
+            (p.hand[0] && p.hand[0] !== 'WILDCARD') ||
+            (p.hand[1] && p.hand[1] !== 'WILDCARD')
+        );
+
+        if (playerWithKnownHand.length === 0) {
+            alert('请至少输入一位玩家的手牌！');
+            return;
+        }
+
+        const btn = document.getElementById('calc-btn');
+        const progressContainer = document.getElementById('progress-container');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+
+        isCalculating = true;
+        btn.disabled = true;
+        btn.classList.add('calculating');
+        btn.textContent = '⏳ 计算中...';
+        progressContainer.classList.add('active');
+        progressFill.style.width = '0%';
+        document.getElementById('detail-results').classList.remove('show');
+
+        try {
+            const knownCommunity = communityCards.filter(c => c);
+            const usedCards = getUsedCardsTool2();
+
+            const deck = [];
+            RANKS.forEach(rank => {
+                SUITS.forEach(suit => {
+                    const card = rank + suit;
+                    if (!usedCards.includes(card)) deck.push(card);
+                });
+            });
+
+            const communityNeeded = 5 - knownCommunity.length;
+
+            const wins = new Array(players.length).fill(0);
+            let ties = 0;
+            let total = 0;
+
+            const handTypes = ['皇家同花顺', '同花顺', '四条', '葫芦', '同花', '顺子', '三条', '两对', '一对', '高牌'];
+            const handTypeCounts = players.map(() => new Array(10).fill(0));
+
+            let totalWildcards = 0;
+            players.forEach(p => {
+                if (p.hand[0] === 'WILDCARD') totalWildcards++;
+                if (p.hand[1] === 'WILDCARD') totalWildcards++;
+            });
+
+            let processed = 0;
+            let lastUpdate = 0;
+
+            const communityCombos = communityNeeded > 0 ? combinations(deck, communityNeeded) : [[]];
+            const wildcardCombos = totalWildcards > 0 ? combinations(deck, totalWildcards) : [[]];
+            const totalCombos = communityCombos.length * wildcardCombos.length;
+
+            for (const wcCombo of wildcardCombos) {
+                const actualHands = players.map(p => {
+                    let wcIdx = 0;
+                    return [
+                        p.hand[0] === 'WILDCARD' ? wcCombo[wcIdx++] : p.hand[0],
+                        p.hand[1] === 'WILDCARD' ? wcCombo[wcIdx++] : p.hand[1]
+                    ];
+                });
+
+                const hasNull = actualHands.some(h => h[0] === null || h[1] === null);
+                if (hasNull) continue;
+
+                const allCards = [...actualHands.flat(), ...knownCommunity];
+                if (new Set(allCards).size !== allCards.length) continue;
+
+                for (const commCombo of communityCombos) {
+                    const commInvalid = commCombo.some(c => wcCombo.includes(c));
+                    if (commInvalid) continue;
+
+                    const fullCommunity = [...knownCommunity, ...commCombo];
+                    const commAllCards = [...actualHands.flat(), ...fullCommunity];
+                    if (new Set(commAllCards).size !== commAllCards.length) continue;
+
+                    const playerBestHands = actualHands.map(h => evaluateHandTool2([...h, ...fullCommunity]));
+
+                    let maxHand = playerBestHands[0];
+                    let winner = 0;
+                    for (let i = 1; i < playerBestHands.length; i++) {
+                        const cmp = compareHands(playerBestHands[i], maxHand);
+                        if (cmp > 0) {
+                            maxHand = playerBestHands[i];
+                            winner = i;
+                        }
+                    }
+
+                    let isTie = false;
+                    for (let i = 0; i < playerBestHands.length; i++) {
+                        if (i !== winner && compareHands(playerBestHands[i], maxHand) === 0) {
+                            isTie = true;
+                            break;
+                        }
+                    }
+
+                    if (isTie) {
+                        ties++;
+                    } else {
+                        wins[winner]++;
+                    }
+                    total++;
+
+                    playerBestHands.forEach((h, i) => {
+                        const idx = 9 - h[0];
+                        handTypeCounts[i][idx]++;
+                    });
+
+                    processed++;
+                    const now = Date.now();
+                    if (now - lastUpdate > 100) {
+                        const pct = (processed / totalCombos * 100).toFixed(1);
+                        progressFill.style.width = pct + '%';
+                        progressText.textContent = `处理中 ${processed.toLocaleString()} / ${totalCombos.toLocaleString()} (${pct}%)`;
+                        lastUpdate = now;
+                        await new Promise(r => setTimeout(r, 0));
+                    }
+                }
+            }
+
+            const equityBar = document.getElementById('equity-bar');
+            equityBar.innerHTML = players.map((p, i) => `
+                <div class="equity-segment" style="width:${total > 0 ? wins[i]/total*100 : 0}%;background:${PLAYER_COLORS[i]}">
+                    ${total > 0 ? `P${i+1} ${(wins[i]/total*100).toFixed(1)}%` : ''}
+                </div>
+            `).join('');
+
+            players.forEach((p, i) => {
+                document.getElementById('win-' + p.id).textContent = total > 0 ? (wins[i]/total*100).toFixed(2) + '%' : '-';
+            });
+            document.getElementById('tie-rate').textContent = total > 0 ? (ties/total*100).toFixed(2) + '%' : '-';
+
+            const tbody = document.getElementById('stage-results');
+            tbody.innerHTML = `
+                <tr><td>河牌</td><td>最高: ${total > 0 ? (Math.max(...wins) / total * 100).toFixed(2) + '%' : '-'}</td><td>${total.toLocaleString()}</td></tr>
+            `;
+
+            const dist = document.getElementById('hand-distribution');
+            dist.innerHTML = handTypes.map((type, ti) => `
+                <div class="hand-type">
+                    <div class="hand-type-name">${type}</div>
+                    ${players.map((p, i) => `<div style="color:${PLAYER_COLORS[i]}">P${i+1}:${handTypeCounts[i][ti]}</div>`).join('')}
+                </div>
+            `).join('');
+
+            document.getElementById('detail-results').classList.add('show');
+
+            isCalculating = false;
+            btn.disabled = false;
+            btn.classList.remove('calculating');
+            btn.textContent = '⚡ 重新计算';
+            progressFill.style.width = '100%';
+            progressText.textContent = `完成！共 ${total.toLocaleString()} 种组合`;
+
+        } catch (err) {
+            console.error('计算出错:', err);
+            alert('计算出错: ' + err.message);
+        } finally {
+            isCalculating = false;
+            btn.disabled = false;
+            btn.classList.remove('calculating');
+            btn.textContent = '⚡ 重新计算';
+        }
+    }
+
+    // 初始化
+    createRankButtons();
+    </script>
+</body>
+</html>
